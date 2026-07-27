@@ -1,0 +1,5 @@
+# wps-bridge 运行时依赖（仅 Windows 实际需要）
+# 通过 PEP 508 环境标记限定平台，非 Windows 安装时会被 pip 跳过
+pywin32>=306; sys_platform == "win32"
+pywinauto>=0.6.8; sys_platform == "win32"
+Pillow>=10.0.0; sys_platform == "win32"

@@ -1,0 +1,13 @@
+{
+  "name": "wps-ai-thesis-assistant-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WPS AI 论文写作助手 monorepo 根（编排各子模块的脚本入口）",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "npm --prefix desktop-shell run dev",
+    "build:win": "npm --prefix desktop-shell run build:win",
+    "install:desktop": "npm --prefix desktop-shell install",
+    "install:python": "pip install -e ./wps-bridge ./ai-gateway ./template-engine"
+  }
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;" />
+  <title>WPS AI 论文写作助手</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="version-bar">v0.1.0 - 分屏工作台</div>
+  <div id="split-container">
+    <!-- ============ 左侧 AI 对话面板 ============ -->
+    <div id="pane-left" class="pane pane-left">
+      <!-- 顶部工具条：模型标识 / 切换 / 视觉指示灯 / 附件 / 截图 -->
+      <div id="chat-toolbar" class="chat-toolbar">
+        <div class="model-group">
+          <span id="vision-dot" class="vision-dot" title="视觉能力"></span>
+          <span class="model-label">当前模型：</span>
+          <span id="model-name" class="model-name">DeepSeek</span>
+          <select id="model-select" class="model-select" title="切换模型（视觉能力由 ai-gateway 实时探测）">
+            <option value="deepseek">DeepSeek</option>
+            <option value="relay1">中转站1</option>
+            <option value="relay2">中转站2</option>
+          </select>
+        </div>
+        <button id="attach-btn" class="icon-btn" type="button" title="上传图片附件" aria-label="上传图片附件">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M11.5 4.5 6 10a2 2 0 1 0 3 3l5-5a3.5 3.5 0 0 0-5-5l-5 5a5 5 0 0 0 7 7l3-3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button id="capture-btn" class="icon-btn" type="button" title="截图当前 WPS" aria-label="截图当前 WPS">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <path d="M5.5 3h5l1 1.5h1.5a1 1 0 0 1 1 1v6.5a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1H4.5l1-1.5z" stroke-linejoin="round" />
+            <circle cx="8" cy="8.25" r="2.2" />
+          </svg>
+        </button>
+        <!-- 隐藏的 file input（保留作为 dialog:openImage 不可用时的回退入口） -->
+        <input type="file" id="attach-input" accept="image/png,image/jpeg" multiple style="display:none" />
+      </div>
+      <!-- 消息列表 -->
+      <div id="message-list" class="message-list" aria-live="polite"></div>
+      <!-- 底部输入区 -->
+      <div id="input-area" class="input-area">
+        <div id="attachment-chips" class="attachment-chips"></div>
+        <div class="input-row">
+          <textarea id="msg-input" placeholder="输入消息，回车发送，Shift+回车换行" rows="2"></textarea>
+          <button id="send-btn" class="send-btn" type="button">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ 中间分隔条 ============ -->
+    <div id="divider" class="divider" role="separator" aria-orientation="vertical" aria-label="拖拽调整分屏比例"></div>
+
+    <!-- ============ 右侧 WPS 工作区容器 ============ -->
+    <div id="pane-right" class="pane pane-right">
+      <div id="wps-container" class="wps-container">
+        <!-- 选择目标段落模式提示条（默认隐藏） -->
+        <div id="select-paragraph-bar" class="select-paragraph-bar" hidden>
+          <span class="select-paragraph-tip">请在 WPS 中将光标定位到要插入截图的段落后，点击「确认段落」</span>
+          <div class="select-paragraph-actions">
+            <button id="confirm-paragraph-btn" class="primary-btn-sm" type="button">确认段落</button>
+            <button id="cancel-paragraph-btn" class="ghost-btn-sm" type="button">取消</button>
+          </div>
+        </div>
+        <div id="wps-guide" class="wps-guide">
+          <div class="wps-guide-icon" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#1677ff" stroke-width="1.6">
+              <rect x="8" y="5" width="24" height="30" rx="2" />
+              <line x1="13" y1="13" x2="27" y2="13" />
+              <line x1="13" y1="19" x2="27" y2="19" />
+              <line x1="13" y1="25" x2="22" y2="25" />
+            </svg>
+          </div>
+          <div class="wps-guide-title">WPS 工作区</div>
+          <div class="wps-guide-text">点击下方按钮打开 WPS 文档</div>
+          <div class="wps-btn-row">
+            <button id="wps-launch-btn" class="primary-btn" type="button">打开 WPS</button>
+            <button id="wps-embed-btn" class="ghost-btn" type="button">嵌入模式（实验）</button>
+            <button id="wps-shot-btn" class="ghost-btn" type="button">截图当前 WPS</button>
+            <button id="pick-paragraph-btn" class="ghost-btn" type="button">点选目标段落</button>
+          </div>
+          <div id="wps-status" class="wps-status" role="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

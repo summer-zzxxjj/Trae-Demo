@@ -1,0 +1,23 @@
+{
+  "active_provider": "deepseek",
+  "providers": [
+    {
+      "name": "deepseek",
+      "type": "deepseek",
+      "config": {
+        "api_key": "",
+        "base_url": "https://api.deepseek.com/v1"
+      }
+    },
+    {
+      "name": "relay_default",
+      "type": "relay",
+      "config": {
+        "api_key": "",
+        "base_url": "",
+        "model_id": "",
+        "supports_vision": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# template-engine 运行时依赖
+# - openai：通过 ai-gateway 间接使用（DeepSeekProvider / RelayProvider 依赖）；
+#   本模块代码本身不直接 import openai，仅作声明。
+# - jsonschema：配置中心校验 config/schemas/template.schema.json 用。
+openai>=1.0
+jsonschema>=4.0
+
+# 可选：docx_parser.py 仅用标准库 zipfile + xml.etree，不依赖 python-docx；
+# 此处仅声明兼容性，便于调用方按需安装。
+# python-docx>=1.0

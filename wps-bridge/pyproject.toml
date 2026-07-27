@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "wps-bridge"
+version = "0.1.0"
+description = "WPS 桥接层：Windows COM/JS API + UI 自动化（截图、定位段落、插入内容、修改格式）"
+requires-python = ">=3.9"
+readme = "README.md"
+dependencies = [
+    "pywin32>=306; sys_platform == 'win32'",
+    "pywinauto>=0.6.8; sys_platform == 'win32'",
+    "Pillow>=10.0.0; sys_platform == 'win32'",
+]
+
+[project.scripts]
+wps-bridge = "wps_bridge.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wps_bridge"]

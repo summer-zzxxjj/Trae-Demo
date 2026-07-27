@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "template-engine"
+version = "0.1.0"
+description = "模板识别与格式复制引擎：图片/样例文档格式提取、规则合并、应用与骨架生成"
+requires-python = ">=3.9"
+readme = "README.md"
+
+# 运行时依赖：
+# - openai: 通过 ai-gateway 间接使用（DeepSeekProvider / RelayProvider 依赖）；
+#   本模块代码本身不直接 import openai，故仅作声明。
+# - jsonschema: 配置中心校验 template.schema.json 用，本模块运行时不强制依赖。
+dependencies = [
+    "openai>=1.0",
+    "jsonschema>=4.0",
+]
+
+[project.optional-dependencies]
+# python-docx 是可选的：本模块 docx_parser.py 仅用标准库 zipfile + xml.etree，
+# 不依赖 python-docx；此处仅声明兼容性，便于调用方按需安装。
+docx = ["python-docx>=1.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/template_engine"]

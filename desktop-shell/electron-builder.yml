@@ -1,0 +1,17 @@
+appId: com.thesis.assistant
+productName: WPS AI 论文写作助手
+directories:
+  output: dist
+  buildResources: build
+files:
+  - main.js
+  - preload.js
+  - index.html
+  - renderer.js
+win:
+  target:
+    - nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true

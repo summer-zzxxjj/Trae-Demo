@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://wps-ai-thesis-assistant/schemas/template.schema.json",
+  "title": "FormatTemplate",
+  "description": "模板识别与格式复制引擎的结构化格式模板（由 schema.py FormatTemplate.to_dict() 产出）",
+  "type": "object",
+  "required": ["id", "name", "source_type", "headings", "body", "caption", "page", "created_at"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "模板唯一 ID，如 tpl_xxxxxxxxxxxx"
+    },
+    "name": {
+      "type": "string",
+      "description": "模板名称，如 辽宁大学本科论文模板"
+    },
+    "source_type": {
+      "type": "string",
+      "enum": ["image", "docx", "merged"],
+      "description": "模板来源：image=图片识别 / docx=样例文档解析 / merged=两者合并"
+    },
+    "headings": {
+      "type": "array",
+      "description": "标题层级规则，按 level 升序，至少包含 Heading1~3",
+      "items": { "$ref": "#/$defs/HeadingRule" }
+    },
+    "body": { "$ref": "#/$defs/BodyRule" },
+    "caption": { "$ref": "#/$defs/CaptionRule" },
+    "page": { "$ref": "#/$defs/PageRule" },
+    "metadata": {
+      "type": "object",
+      "description": "自由元数据：学校名、专业名等；合并器会写入 _merge_log",
+      "additionalProperties": true
+    },
+    "created_at": {
+      "type": "string",
+      "description": "ISO8601 创建时间戳"
+    }
+  },
+  "$defs": {
+    "FontRule": {
+      "type": "object",
+      "description": "字体规则；所有字段可选，None 表示未指定",
+      "additionalProperties": false,
+      "properties": {
+        "font_name": { "type": ["string", "null"] },
+        "size_pt": { "type": ["number", "null"] },
+        "bold": { "type": ["boolean", "null"] },
+        "italic": { "type": ["boolean", "null"] },
+        "color": { "type": ["string", "null"], "description": "hex，如 FF0000" }
+      }
+    },
+    "ParagraphRule": {
+      "type": "object",
+      "description": "段落规则；所有字段可选",
+      "additionalProperties": false,
+      "properties": {
+        "line_spacing": { "type": ["number", "null"] },
+        "line_spacing_rule": {
+          "type": ["string", "null"],
+          "enum": ["multiple", "exact", "atLeast", null]
+        },
+        "first_line_indent_chars": { "type": ["number", "null"] },
+        "first_line_indent_pt": { "type": ["number", "null"] },
+        "alignment": {
+          "type": ["integer", "null"],
+          "enum": [0, 1, 2, 3, null],
+          "description": "0=左 / 1=居中 / 2=右 / 3=两端对齐"
+        },
+        "space_before_pt": { "type": ["number", "null"] },
+        "space_after_pt": { "type": ["number", "null"] }
+      }
+    },
+    "HeadingRule": {
+      "type": "object",
+      "required": ["level"],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "标题层级，1=一级标题"
+        },
+        "text_pattern": {
+          "type": ["string", "null"],
+          "description": "标题文本正则，如 第\\d+章 / \\d+\\.\\d+"
+        },
+        "font": { "$ref": "#/$defs/FontRule" },
+        "paragraph": { "$ref": "#/$defs/ParagraphRule" },
+        "style_name": {
+          "type": ["string", "null"],
+          "description": "对应 OOXML styleId，如 Heading1"
+        }
+      }
+    },
+    "BodyRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font": { "$ref": "#/$defs/FontRule" },
+        "paragraph": { "$ref": "#/$defs/ParagraphRule" },
+        "style_name": { "type": ["string", "null"] }
+      }
+    },
+    "CaptionRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "font": { "$ref": "#/$defs/FontRule" },
+        "paragraph": { "$ref": "#/$defs/ParagraphRule" },
+        "label_pattern": {
+          "type": "string",
+          "description": "题注标签模板，如 '图 {chapter}-{seq}'",
+          "default": "图 {chapter}-{seq}"
+        }
+      }
+    },
+    "PageRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "margin_top_cm": { "type": ["number", "null"] },
+        "margin_bottom_cm": { "type": ["number", "null"] },
+        "margin_left_cm": { "type": ["number", "null"] },
+        "margin_right_cm": { "type": ["number", "null"] },
+        "page_size": {
+          "type": "string",
+          "enum": ["A4", "Letter"],
+          "default": "A4"
+        }
+      }
+    }
+  }
+}

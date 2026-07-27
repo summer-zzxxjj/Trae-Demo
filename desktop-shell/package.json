@@ -1,0 +1,17 @@
+{
+  "name": "wps-ai-thesis-assistant",
+  "version": "0.1.0",
+  "description": "WPS AI 论文写作助手桌面外壳（Electron 分屏 UI 与窗口管理）",
+  "main": "main.js",
+  "author": "",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "dev": "electron .",
+    "build:win": "electron-builder --win --nsis"
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}
