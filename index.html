@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FORGE OMS — 工业订单管理系统</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0a0c;
+    --surface:#101013;
+    --surface-2:#151519;
+    --surface-3:#1a1a1f;
+    --border:#1f1f25;
+    --border-strong:#2a2a32;
+    --text:#e9e9ee;
+    --text-2:#9a9aa3;
+    --text-3:#5e5e67;
+    --accent:#f5a623;
+    --accent-dim:rgba(245,166,35,.12);
+    --green:#3ecf8e;
+    --green-dim:rgba(62,207,142,.12);
+    --red:#ef5a5a;
+    --red-dim:rgba(239,90,90,.12);
+    --blue:#5b9bf0;
+    --blue-dim:rgba(91,155,240,.12);
+    --shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 8px 24px rgba(0,0,0,.35);
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:13px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;font-feature-settings:"tnum" 1}
+
+  /* ---------- Layout ---------- */
+  .app{display:grid;grid-template-columns:232px 1fr;height:100vh;overflow:hidden}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    display:flex;flex-direction:column;
+    padding:18px 0;
+    overflow-y:auto;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    padding:0 18px 22px;
+    border-bottom:1px solid var(--border);
+    margin-bottom:14px;
+  }
+  .brand-mark{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(135deg,var(--accent),#c97a0a);
+    display:grid;place-items:center;
+    font-weight:700;color:#1a1102;font-size:15px;
+    box-shadow:0 0 0 1px rgba(245,166,35,.3), 0 6px 16px rgba(245,166,35,.18);
+  }
+  .brand-name{font-weight:700;font-size:14px;letter-spacing:.02em}
+  .brand-sub{font-size:10.5px;color:var(--text-3);letter-spacing:.14em;text-transform:uppercase}
+
+  .nav-group{padding:0 10px}
+  .nav-label{
+    font-size:10px;color:var(--text-3);letter-spacing:.16em;
+    text-transform:uppercase;padding:14px 10px 6px;font-weight:600;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:8px 10px;border-radius:7px;
+    color:var(--text-2);font-size:12.5px;font-weight:500;
+    cursor:pointer;transition:background .15s,color .15s;
+    position:relative;
+  }
+  .nav-item svg{width:16px;height:16px;flex:none;opacity:.8}
+  .nav-item:hover{background:var(--surface-2);color:var(--text)}
+  .nav-item.active{background:var(--surface-3);color:var(--text)}
+  .nav-item.active::before{
+    content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);
+    width:3px;height:16px;border-radius:0 2px 2px 0;background:var(--accent);
+  }
+  .nav-item.active svg{opacity:1;color:var(--accent)}
+  .nav-badge{
+    margin-left:auto;font-size:10px;font-weight:600;
+    background:var(--accent-dim);color:var(--accent);
+    padding:1px 7px;border-radius:20px;
+  }
+  .nav-badge.muted{background:var(--surface-3);color:var(--text-2)}
+
+  .sidebar-foot{
+    margin-top:auto;padding:14px 18px 4px;
+    border-top:1px solid var(--border);
+    display:flex;align-items:center;gap:10px;
+  }
+  .avatar{
+    width:30px;height:30px;border-radius:50%;
+    background:linear-gradient(135deg,#3a3a44,#22222a);
+    border:1px solid var(--border-strong);
+    display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--text-2);
+  }
+  .me-name{font-size:12px;font-weight:600}
+  .me-role{font-size:10.5px;color:var(--text-3)}
+
+  /* ---------- Main ---------- */
+  .main{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .topbar{
+    height:58px;flex:none;
+    border-bottom:1px solid var(--border);
+    background:rgba(16,16,19,.7);
+    backdrop-filter:blur(12px);
+    display:flex;align-items:center;gap:18px;padding:0 22px;
+  }
+  .crumb{display:flex;align-items:center;gap:9px;min-width:0}
+  .crumb h1{font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .crumb .sep{color:var(--text-3);font-size:12px}
+  .crumb .ctx{font-size:12px;color:var(--text-2)}
+  .sync{
+    display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-2);
+    padding:5px 11px;border:1px solid var(--border);border-radius:20px;
+  }
+  .sync .dot{width:6px;height:6px;border-radius:50%;background:var(--green);position:relative}
+  .sync .dot::after{
+    content:"";position:absolute;inset:-3px;border-radius:50%;
+    background:var(--green);opacity:.35;animation:ping 2s ease-out infinite;
+  }
+  @keyframes ping{0%{transform:scale(.6);opacity:.5}100%{transform:scale(2.2);opacity:0}}
+
+  .search{
+    margin-left:auto;display:flex;align-items:center;gap:8px;
+    background:var(--surface-2);border:1px solid var(--border);
+    border-radius:8px;padding:7px 11px;width:280px;
+    transition:border-color .15s;
+  }
+  .search:focus-within{border-color:var(--border-strong)}
+  .search svg{width:14px;height:14px;color:var(--text-3)}
+  .search input{
+    background:none;border:0;outline:0;color:var(--text);font-size:12.5px;width:100%;
+    font-family:inherit;
+  }
+  .search input::placeholder{color:var(--text-3)}
+  .kbd{
+    font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-3);
+    background:var(--surface-3);border:1px solid var(--border);
+    padding:1px 5px;border-radius:4px;
+  }
+
+  .icon-btn{
+    width:34px;height:34px;border-radius:8px;border:1px solid var(--border);
+    background:var(--surface-2);display:grid;place-items:center;cursor:pointer;
+    color:var(--text-2);position:relative;transition:background .15s,color .15s;
+  }
+  .icon-btn:hover{background:var(--surface-3);color:var(--text)}
+  .icon-btn svg{width:15px;height:15px}
+  .icon-btn .nt{
+    position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;
+    background:var(--accent);border:1.5px solid var(--surface);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12.5px;font-weight:600;font-family:inherit;
+    border-radius:8px;cursor:pointer;border:0;transition:transform .12s,filter .15s;
+  }
+  .btn-primary{
+    background:var(--accent);color:#1a1102;padding:8px 13px;
+    box-shadow:0 0 0 1px rgba(245,166,35,.25),0 6px 18px rgba(245,166,35,.18);
+  }
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-primary svg{width:14px;height:14px}
+
+  /* ---------- Scroll area ---------- */
+  .scroll{flex:1;overflow-y:auto;padding:22px}
+  .scroll::-webkit-scrollbar{width:10px}
+  .scroll::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:8px;border:3px solid var(--bg)}
+  .scroll::-webkit-scrollbar-track{background:transparent}
+
+  /* ---------- KPI strip ---------- */
+  .kpis{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:1px;
+    background:var(--border);border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;margin-bottom:22px;
+  }
+  .kpi{
+    background:var(--surface);padding:16px 18px;position:relative;
+    opacity:0;transform:translateY(6px);
+    animation:rise .5s ease forwards;
+  }
+  .kpi:nth-child(1){animation-delay:.04s}
+  .kpi:nth-child(2){animation-delay:.10s}
+  .kpi:nth-child(3){animation-delay:.16s}
+  .kpi:nth-child(4){animation-delay:.22s}
+  .kpi:nth-child(5){animation-delay:.28s}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .kpi-label{font-size:10.5px;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+  .kpi-val{font-size:24px;font-weight:600;margin-top:8px;letter-spacing:-.02em}
+  .kpi-val .unit{font-size:13px;color:var(--text-2);font-weight:500;margin-left:3px}
+  .kpi-delta{
+    display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;
+    margin-top:8px;padding:2px 7px;border-radius:20px;
+  }
+  .kpi-delta.up{color:var(--green);background:var(--green-dim)}
+  .kpi-delta.down{color:var(--red);background:var(--red-dim)}
+  .kpi-delta svg{width:10px;height:10px}
+
+  /* ---------- Workspace grid ---------- */
+  .workspace{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+
+  .panel{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius);overflow:hidden;
+  }
+  .panel-head{
+    display:flex;align-items:center;gap:12px;
+    padding:14px 18px;border-bottom:1px solid var(--border);
+  }
+  .panel-title{font-size:13px;font-weight:600;letter-spacing:-.01em}
+  .panel-sub{font-size:11.5px;color:var(--text-3)}
+  .panel-tabs{display:flex;gap:4px;margin-left:10px}
+  .ptab{
+    font-size:11.5px;color:var(--text-2);padding:4px 9px;border-radius:6px;
+    cursor:pointer;font-weight:500;transition:background .15s,color .15s;
+  }
+  .ptab:hover{background:var(--surface-2);color:var(--text)}
+  .ptab.on{background:var(--surface-3);color:var(--text)}
+  .panel-head .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+  /* ---------- Production lines ---------- */
+  .lines{padding:6px 0}
+  .line{
+    display:grid;grid-template-columns:1fr 120px 1fr 90px;
+    align-items:center;gap:14px;padding:13px 18px;
+    border-bottom:1px solid var(--border);transition:background .15s;
+  }
+  .line:last-child{border-bottom:0}
+  .line:hover{background:var(--surface-2)}
+  .line-id{display:flex;align-items:center;gap:10px;min-width:0}
+  .live-dot{width:8px;height:8px;border-radius:50%;flex:none;position:relative}
+  .live-dot.run{background:var(--green)}
+  .live-dot.run::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:var(--green);opacity:.3;animation:ping 2.4s ease-out infinite}
+  .live-dot.idle{background:var(--text-3)}
+  .live-dot.warn{background:var(--accent)}
+  .live-dot.warn::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:var(--accent);opacity:.3;animation:ping 1.6s ease-out infinite}
+  .live-dot.down{background:var(--red)}
+  .line-name{font-weight:600;font-size:12.5px}
+  .line-prod{font-size:11px;color:var(--text-3)}
+  .line-bar{height:6px;background:var(--surface-3);border-radius:4px;overflow:hidden;position:relative}
+  .line-bar > span{display:block;height:100%;border-radius:4px;background:var(--green);transition:width .8s ease}
+  .line-bar.warn > span{background:var(--accent)}
+  .line-bar.down > span{background:var(--red)}
+  .line-rate{font-size:12px;font-weight:600;text-align:right}
+  .line-status{
+    font-size:10.5px;font-weight:600;text-align:center;padding:3px 0;border-radius:5px;
+    text-transform:uppercase;letter-spacing:.06em;
+  }
+  .ls-run{color:var(--green);background:var(--green-dim)}
+  .ls-idle{color:var(--text-3);background:var(--surface-3)}
+  .ls-warn{color:var(--accent);background:var(--accent-dim)}
+  .ls-down{color:var(--red);background:var(--red-dim)}
+
+  /* ---------- Work orders table ---------- */
+  .orders-wrap{margin-top:22px}
+  .filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .chip{
+    font-size:11px;color:var(--text-2);padding:4px 10px;border-radius:20px;
+    border:1px solid var(--border);background:var(--surface-2);cursor:pointer;
+    transition:border-color .15s,color .15s;font-weight:500;
+  }
+  .chip:hover{color:var(--text);border-color:var(--border-strong)}
+  .chip.on{color:var(--accent);border-color:rgba(245,166,35,.4);background:var(--accent-dim)}
+
+  table{width:100%;border-collapse:collapse}
+  thead th{
+    text-align:left;font-size:10.5px;color:var(--text-3);font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:11px 16px;border-bottom:1px solid var(--border);background:var(--surface);
+    position:sticky;top:0;
+  }
+  thead th.num{text-align:right}
+  tbody tr{
+    border-bottom:1px solid var(--border);transition:background .12s;
+    cursor:pointer;
+  }
+  tbody tr:last-child{border-bottom:0}
+  tbody tr:hover{background:var(--surface-2)}
+  tbody td{padding:12px 16px;font-size:12.5px;vertical-align:middle}
+  td.num{text-align:right}
+  .wo-id{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text);font-weight:500}
+  .wo-cust{color:var(--text-2);font-size:11.5px;margin-top:1px}
+  .prio{
+    display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.05em;
+  }
+  .prio i{width:6px;height:6px;border-radius:50%}
+  .prio.high i{background:var(--red)}
+  .prio.med i{background:var(--accent)}
+  .prio.low i{background:var(--text-3)}
+  .prio.high{color:var(--red)}
+  .prio.med{color:var(--accent)}
+  .prio.low{color:var(--text-2)}
+  .stage{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-2)}
+  .stage-track{display:flex;gap:3px}
+  .stage-track i{width:14px;height:4px;border-radius:2px;background:var(--surface-3)}
+  .stage-track i.done{background:var(--accent)}
+  .status{
+    font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+    padding:3px 9px;border-radius:5px;display:inline-flex;align-items:center;gap:5px;
+  }
+  .status i{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .st-prog{color:var(--blue);background:var(--blue-dim)}
+  .st-queue{color:var(--text-2);background:var(--surface-3)}
+  .st-hold{color:var(--accent);background:var(--accent-dim)}
+  .st-done{color:var(--green);background:var(--green-dim)}
+
+  .row-actions{
+    display:flex;gap:6px;justify-content:flex-end;opacity:0;transition:opacity .15s;
+  }
+  tbody tr:hover .row-actions{opacity:1}
+  .ra{
+    width:26px;height:26px;border-radius:6px;border:1px solid var(--border);
+    background:var(--surface-3);display:grid;place-items:center;cursor:pointer;
+    color:var(--text-2);transition:color .12s,border-color .12s;
+  }
+  .ra:hover{color:var(--text);border-color:var(--border-strong)}
+  .ra svg{width:13px;height:13px}
+
+  /* ---------- Right rail: activity ---------- */
+  .rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:0}
+  .feed{padding:6px 0;max-height:340px;overflow-y:auto}
+  .feed::-webkit-scrollbar{width:8px}
+  .feed::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:8px;border:3px solid var(--surface)}
+  .event{
+    display:grid;grid-template-columns:auto 1fr;gap:11px;padding:11px 18px;
+    border-bottom:1px solid var(--border);
+  }
+  .event:last-child{border-bottom:0}
+  .ev-ico{
+    width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+    flex:none;margin-top:1px;
+  }
+  .ev-ico svg{width:13px;height:13px}
+  .ev-ico.alert{background:var(--red-dim);color:var(--red)}
+  .ev-ico.info{background:var(--blue-dim);color:var(--blue)}
+  .ev-ico.ok{background:var(--green-dim);color:var(--green)}
+  .ev-ico.warn{background:var(--accent-dim);color:var(--accent)}
+  .ev-title{font-size:12px;font-weight:500;line-height:1.4}
+  .ev-title b{font-weight:600}
+  .ev-meta{font-size:10.5px;color:var(--text-3);margin-top:3px;display:flex;gap:7px;align-items:center}
+  .ev-meta .mono{color:var(--text-2)}
+
+  /* utilization ring */
+  .util{padding:18px}
+  .util-top{display:flex;align-items:center;gap:18px}
+  .ring{position:relative;width:84px;height:84px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring-val{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:600}
+  .ring-val .u{font-size:10px;color:var(--text-3);margin-left:1px}
+  .util-list{flex:1;display:flex;flex-direction:column;gap:9px}
+  .util-row{display:flex;align-items:center;gap:9px;font-size:11.5px}
+  .util-row .lbl{color:var(--text-2);width:42px}
+  .util-row .bar{flex:1;height:5px;background:var(--surface-3);border-radius:3px;overflow:hidden}
+  .util-row .bar > span{display:block;height:100%;border-radius:3px}
+  .util-row .v{font-family:'JetBrains Mono',monospace;font-size:11px;width:34px;text-align:right}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1180px){
+    .workspace{grid-template-columns:1fr}
+    .rail{position:static}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:860px){
+    .app{grid-template-columns:1fr}
+    .sidebar{display:none}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .search{width:160px}
+    .line{grid-template-columns:1fr 80px;gap:8px}
+    .line .line-bar,.line .line-rate{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">F</div>
+      <div>
+        <div class="brand-name">FORGE OMS</div>
+        <div class="brand-sub">Plant · East-3</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">运营</div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        总览 Overview
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg>
+        工单 Work Orders
+        <span class="nav-badge">128</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 20h20M5 20V8l5-3 5 3v12M15 20v-6h4v6M9 12h2"/></svg>
+        产线 Production
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg>
+        库存 Inventory
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7M5.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+        物流 Logistics
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">质量与数据</div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        质量检验 QC
+        <span class="nav-badge muted">7</span>
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18M7 14l4-4 4 4 5-5"/></svg>
+        数据分析 Analytics
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        系统设置 Settings
+      </div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="avatar">LZ</div>
+      <div style="min-width:0">
+        <div class="me-name">林泽</div>
+        <div class="me-role">车间主管 · Shift A</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="crumb">
+        <h1>总览</h1>
+        <span class="sep">/</span>
+        <span class="ctx">2026-07-29 · 早班 08:00–16:00</span>
+      </div>
+
+      <div class="sync">
+        <span class="dot"></span>
+        <span>实时同步 · <span class="mono">12s</span> 前</span>
+      </div>
+
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input placeholder="搜索工单、批次、物料号…" />
+        <span class="kbd">⌘K</span>
+      </div>
+
+      <button class="icon-btn" aria-label="通知">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="nt"></span>
+      </button>
+
+      <button class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        新建工单
+      </button>
+    </header>
+
+    <div class="scroll">
+
+      <!-- KPI strip -->
+      <section class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">在制工单</div>
+          <div class="kpi-val mono">128</div>
+          <div class="kpi-delta up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 17l5-5 5 5M7 7l5 5 5-5"/></svg>
+            +6 较昨日
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">准时交付率</div>
+          <div class="kpi-val mono">96.4<span class="unit">%</span></div>
+          <div class="kpi-delta up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 17l5-5 5 5"/></svg>
+            +1.2pt
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">今日产出</div>
+          <div class="kpi-val mono">4,820<span class="unit">件</span></div>
+          <div class="kpi-delta up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 17l5-5 5 5"/></svg>
+            +312
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">待排产积压</div>
+          <div class="kpi-val mono">22<span class="unit">单</span></div>
+          <div class="kpi-delta down">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 7l5 5 5-5"/></svg>
+            -4 已消化
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">良品率</div>
+          <div class="kpi-val mono">99.2<span class="unit">%</span></div>
+          <div class="kpi-delta up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M7 17l5-5 5 5"/></svg>
+            +0.3pt
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace -->
+      <div class="workspace">
+
+        <!-- Left column -->
+        <div>
+          <!-- Production lines -->
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">产线状态</div>
+                <div class="panel-sub">6 条产线 · 4 运行 · 1 待料 · 1 停机</div>
+              </div>
+              <div class="panel-tabs">
+                <span class="ptab on">实时</span>
+                <span class="ptab">本班次</span>
+                <span class="ptab">本周</span>
+              </div>
+              <div class="right">
+                <button class="icon-btn" style="width:30px;height:30px">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="lines">
+              <div class="line">
+                <div class="line-id">
+                  <span class="live-dot run"></span>
+                  <div>
+                    <div class="line-name">L-01 冲压主线</div>
+                    <div class="line-prod">钣金支架 A型 · WO-24178</div>
+                  </div>
+                </div>
+                <div class="line-bar"><span style="width:82%"></span></div>
+                <div class="line-rate mono">82<span style="color:var(--text-3);font-size:10px"> /h</span></div>
+                <div class="line-status ls-run">运行</div>
+              </div>
+
+              <div class="line">
+                <div class="line-id">
+                  <span class="live-dot run"></span>
+                  <div>
+                    <div class="line-name">L-02 焊装线</div>
+                    <div class="line-prod">底盘总成 · WO-24155</div>
+                  </div>
+                </div>
+                <div class="line-bar"><span style="width:76%"></span></div>
+                <div class="line-rate mono">76<span style="color:var(--text-3);font-size:10px"> /h</span></div>
+                <div class="line-status ls-run">运行</div>
+              </div>
+
+              <div class="line">
+                <div class="line-id">
+                  <span class="live-dot warn"></span>
+                  <div>
+                    <div class="line-name">L-03 涂装线</div>
+                    <div class="line-prod">外壳喷涂 · WO-24162</div>
+                  </div>
+                </div>
+                <div class="line-bar warn"><span style="width:54%"></span></div>
+                <div class="line-rate mono">54<span style="color:var(--text-3);font-size:10px"> /h</span></div>
+                <div class="line-status ls-warn">降速</div>
+              </div>
+
+              <div class="line">
+                <div class="line-id">
+                  <span class="live-dot run"></span>
+                  <div>
+                    <div class="line-name">L-04 总装线 A</div>
+                    <div class="line-prod">电机模组 · WO-24170</div>
+                  </div>
+                </div>
+                <div class="line-bar"><span style="width:91%"></span></div>
+                <div class="line-rate mono">91<span style="color:var(--text-3);font-size:10px"> /h</span></div>
+                <div class="line-status ls-run">运行</div>
+              </div>
+
+              <div class="line">
+                <div class="line-id">
+                  <span class="live-dot idle"></span>
+                  <div>
+                    <div class="line-name">L-05 总装线 B</div>
+                    <div class="line-prod">待料 · 预计 14:20 恢复</div>
+                  </div>
+                </div>
+                <div class="line-bar"><span style="width:0%"></span></div>
+                <div class="line-rate mono" style="color:var(--text-3)">—</div>
+                <div class="line-status ls-idle">待料</div>
+              </div>
+
+              <div class="line">
+                <div class="line-id">
+                  <span class="live-dot down"></span>
+                  <div>
+                    <div class="line-name">L-06 包装箱线</div>
+                    <div class="line-prod">停机维护 · 更换刀具</div>
+                  </div>
+                </div>
+                <div class="line-bar down"><span style="width:0%"></span></div>
+                <div class="line-rate mono" style="color:var(--text-3)">—</div>
+                <div class="line-status ls-down">停机</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Work orders -->
+          <section class="panel orders-wrap">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">工单列表</div>
+                <div class="panel-sub">128 条 · 按交付优先级排序</div>
+              </div>
+              <div class="filters">
+                <span class="chip on">全部</span>
+                <span class="chip">进行中</span>
+                <span class="chip">排队</span>
+                <span class="chip">挂起</span>
+                <span class="chip">已完成</span>
+              </div>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>工单 / 客户</th>
+                  <th>优先级</th>
+                  <th>工序进度</th>
+                  <th class="num">数量</th>
+                  <th>状态</th>
+                  <th>交付</th>
+                  <th class="num"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="wo-id">WO-24178</div>
+                    <div class="wo-cust">汇川精密</div>
+                  </td>
+                  <td><span class="prio high"><i></i>紧急</span></td>
+                  <td>
+                    <div class="stage">
+                      <span class="stage-track"><i class="done"></i><i class="done"></i><i class="done"></i><i></i><i></i></span>
+                      <span>3 / 5</span>
+                    </div>
+                  </td>
+                  <td class="num mono">1,200</td>
+                  <td><span class="status st-prog"><i></i>进行中</span></td>
+                  <td class="mono" style="color:var(--text-2)">07-30</td>
+                  <td class="num">
+                    <div class="row-actions">
+                      <button class="ra" title="详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button class="ra" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="wo-id">WO-24162</div>
+                    <div class="wo-cust">中车株所</div>
+                  </td>
+                  <td><span class="prio high"><i></i>紧急</span></td>
+                  <td>
+                    <div class="stage">
+                      <span class="stage-track"><i class="done"></i><i class="done"></i><i></i><i></i><i></i></span>
+                      <span>2 / 5</span>
+                    </div>
+                  </td>
+                  <td class="num mono">860</td>
+                  <td><span class="status st-hold"><i></i>挂起</span></td>
+                  <td class="mono" style="color:var(--red)">07-29</td>
+                  <td class="num">
+                    <div class="row-actions">
+                      <button class="ra" title="详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button class="ra" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="wo-id">WO-24170</div>
+                    <div class="wo-cust">宁德时代</div>
+                  </td>
+                  <td><span class="prio med"><i></i>高</span></td>
+                  <td>
+                    <div class="stage">
+                      <span class="stage-track"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i></i></span>
+                      <span>4 / 5</span>
+                    </div>
+                  </td>
+                  <td class="num mono">2,400</td>
+                  <td><span class="status st-prog"><i></i>进行中</span></td>
+                  <td class="mono" style="color:var(--text-2)">08-01</td>
+                  <td class="num">
+                    <div class="row-actions">
+                      <button class="ra" title="详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button class="ra" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="wo-id">WO-24155</div>
+                    <div class="wo-cust">三一重工</div>
+                  </td>
+                  <td><span class="prio med"><i></i>高</span></td>
+                  <td>
+                    <div class="stage">
+                      <span class="stage-track"><i class="done"></i><i class="done"></i><i></i><i></i><i></i></span>
+                      <span>2 / 5</span>
+                    </div>
+                  </td>
+                  <td class="num mono">600</td>
+                  <td><span class="status st-prog"><i></i>进行中</span></td>
+                  <td class="mono" style="color:var(--text-2)">08-02</td>
+                  <td class="num">
+                    <div class="row-actions">
+                      <button class="ra" title="详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button class="ra" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="wo-id">WO-24143</div>
+                    <div class="wo-cust">埃斯顿</div>
+                  </td>
+                  <td><span class="prio low"><i></i>常规</span></td>
+                  <td>
+                    <div class="stage">
+                      <span class="stage-track"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i></span>
+                      <span>5 / 5</span>
+                    </div>
+                  </td>
+                  <td class="num mono">3,000</td>
+                  <td><span class="status st-done"><i></i>已完成</span></td>
+                  <td class="mono" style="color:var(--text-2)">07-28</td>
+                  <td class="num">
+                    <div class="row-actions">
+                      <button class="ra" title="详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button class="ra" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="wo-id">WO-24188</div>
+                    <div class="wo-cust">汇川精密</div>
+                  </td>
+                  <td><span class="prio low"><i></i>常规</span></td>
+                  <td>
+                    <div class="stage">
+                      <span class="stage-track"><i></i><i></i><i></i><i></i><i></i></span>
+                      <span>0 / 5</span>
+                    </div>
+                  </td>
+                  <td class="num mono">1,500</td>
+                  <td><span class="status st-queue"><i></i>排队</span></td>
+                  <td class="mono" style="color:var(--text-2)">08-05</td>
+                  <td class="num">
+                    <div class="row-actions">
+                      <button class="ra" title="详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                      <button class="ra" title="编辑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <!-- Right rail -->
+        <aside class="rail">
+          <!-- Utilization -->
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">产能利用率</div>
+                <div class="panel-sub">本班次 · 全厂综合</div>
+              </div>
+            </div>
+            <div class="util">
+              <div class="util-top">
+                <div class="ring">
+                  <svg width="84" height="84" viewBox="0 0 84 84">
+                    <circle cx="42" cy="42" r="36" fill="none" stroke="var(--surface-3)" stroke-width="7"/>
+                    <circle cx="42" cy="42" r="36" fill="none" stroke="var(--accent)" stroke-width="7"
+                      stroke-linecap="round" stroke-dasharray="226.2" stroke-dashoffset="61" />
+                  </svg>
+                  <div class="ring-val mono">73<span class="u">%</span></div>
+                </div>
+                <div class="util-list">
+                  <div class="util-row">
+                    <span class="lbl">冲压</span>
+                    <span class="bar"><span style="width:88%;background:var(--green)"></span></span>
+                    <span class="v">88%</span>
+                  </div>
+                  <div class="util-row">
+                    <span class="lbl">焊装</span>
+                    <span class="bar"><span style="width:76%;background:var(--green)"></span></span>
+                    <span class="v">76%</span>
+                  </div>
+                  <div class="util-row">
+                    <span class="lbl">涂装</span>
+                    <span class="bar"><span style="width:54%;background:var(--accent)"></span></span>
+                    <span class="v">54%</span>
+                  </div>
+                  <div class="util-row">
+                    <span class="lbl">总装</span>
+                    <span class="bar"><span style="width:91%;background:var(--green)"></span></span>
+                    <span class="v">91%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Activity feed -->
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <div class="panel-title">实时事件</div>
+                <div class="panel-sub">最近 30 分钟</div>
+              </div>
+              <div class="right">
+                <span class="ptab on">全部</span>
+              </div>
+            </div>
+            <div class="feed">
+              <div class="event">
+                <div class="ev-ico alert">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                </div>
+                <div>
+                  <div class="ev-title"><b>涂装线 L-03</b> 速率低于阈值，已降至 54/h</div>
+                  <div class="ev-meta"><span class="mono">WO-24162</span><span>·</span><span>2 分钟前</span></div>
+                </div>
+              </div>
+              <div class="event">
+                <div class="ev-ico warn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </div>
+                <div>
+                  <div class="ev-title"><b>总装线 B</b> 进入待料状态，预计 14:20 恢复</div>
+                  <div class="ev-meta"><span class="mono">L-05</span><span>·</span><span>7 分钟前</span></div>
+                </div>
+              </div>
+              <div class="event">
+                <div class="ev-ico ok">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <div>
+                  <div class="ev-title">工单 <b>WO-24143</b> 已完成入库，良品率 99.4%</div>
+                  <div class="ev-meta"><span class="mono">3,000 件</span><span>·</span><span>14 分钟前</span></div>
+                </div>
+              </div>
+              <div class="event">
+                <div class="ev-ico info">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M21 3l-7 7M8 3H3v5M3 3l7 7M16 21h5v-5M21 21l-7-7M8 21H3v-5M3 21l7-7"/></svg>
+                </div>
+                <div>
+                  <div class="ev-title">新工单 <b>WO-24188</b> 已排入队列，计划 08-05 交付</div>
+                  <div class="ev-meta"><span class="mono">汇川精密</span><span>·</span><span>22 分钟前</span></div>
+                </div>
+              </div>
+              <div class="event">
+                <div class="ev-ico ok">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+                </div>
+                <div>
+                  <div class="ev-title">质检批次 <b>QC-0729-03</b> 通过，放行 1,200 件</div>
+                  <div class="ev-meta"><span class="mono">WO-24178</span><span>·</span><span>28 分钟前</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Filter chips toggle (within a single group)
+  document.querySelectorAll('.filters').forEach(group=>{
+    group.querySelectorAll('.chip').forEach(c=>{
+      c.addEventListener('click',()=>{
+        group.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+        c.classList.add('on');
+      });
+    });
+  });
+
+  // Panel tabs toggle
+  document.querySelectorAll('.panel-tabs').forEach(group=>{
+    group.querySelectorAll('.ptab').forEach(t=>{
+      t.addEventListener('click',()=>{
+        group.querySelectorAll('.ptab').forEach(x=>x.classList.remove('on'));
+        t.classList.add('on');
+      });
+    });
+  });
+
+  // Animate progress bars on load
+  window.addEventListener('load',()=>{
+    document.querySelectorAll('.line-bar > span').forEach(s=>{
+      const w=s.style.width; s.style.width='0';
+      requestAnimationFrame(()=>{ setTimeout(()=>s.style.width=w,80); });
+    });
+  });
+</script>
+</body>
+</html>
